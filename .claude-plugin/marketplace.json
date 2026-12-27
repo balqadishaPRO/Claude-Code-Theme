@@ -2,5 +2,5 @@
   "name": "balqadisha-mods",
   "description": "Mods for Claude Code by balqadishaPRO",
   "owner": { "name": "balqadishaPRO" },
-  "plugins": [{ "name": "terminal-glass", "source": "./", "description": "Orange message styles and a pixel robot beside the message box that shows what Claude does" }]
+  "plugins": [{ "name": "terminal-glass", "source": "./", "description": "Orange message styles and a pixel robot beside the chat that acts out what Claude is doing" }]
 }

@@ -9,7 +9,7 @@ const COLORS: Record<string, string> = {
   G: '#6b6b6b',
 }
 
-export type Run = { x: number; y: number; width: number; height: number; color: string }
+type Run = { x: number; y: number; width: number; height: number; color: string }
 type Track = { seconds: number; pictures: readonly Run[][] }
 
 /** Rows of color letters, a dot being empty, with their top left corner at (x, y). */
@@ -32,15 +32,6 @@ const sprite = (x: number, y: number, rows: readonly string[]) => {
 
 /** Plays the pictures one after another, each for the same time: a multiple of TICK_MS. */
 const frames = (seconds: number, pictures: readonly Run[][]): Track => ({ seconds, pictures })
-
-export const TICK_MS = 200
-
-// A pixel is half a column by a quarter of a row, which comes out near square.
-export const PIXEL_COLUMNS = 0.5
-export const PIXEL_ROWS = 0.25
-export const FULL_COLUMNS = 19
-export const ROBOT_COLUMNS = 7
-export const ROWS = 3.5
 
 const BODY = sprite(2, 4, [
   '.....LL.....',
@@ -68,6 +59,7 @@ const LENS = ['.WWWW.', 'W....W', 'W....W', 'W....W', '.WWWW.', '.....GG', '....
 const LINE_1 = sprite(23, 8, ['LLLLLL'])
 const LINE_2 = [...LINE_1, ...sprite(23, 10, ['WWWWWWWWW'])]
 const LINE_3 = [...LINE_2, ...sprite(23, 12, ['GGGGG'])]
+const TEXT: Track = { seconds: 3.2, pictures: [LINE_1, LINE_2, LINE_3, [...LINE_3, ...sprite(29, 12, ['LL'])]] }
 const book = (page: string) => sprite(19, 10, ['WWWWWWWWWWW', `WGGGW${page}`, 'WWWWWWWWWWW', `WGGGW${page}`, 'WWWWWWWWWWW', 'DDDDDDDDDDD'])
 
 const SCENES: Record<Scene, { still: Run[]; moving: Track[] }> = {
@@ -124,17 +116,35 @@ const SCENES: Record<Scene, { still: Run[]; moving: Track[] }> = {
     ],
     moving: [
       frames(0.8, [arm(12), arm(13)]),
-      frames(3.2, [LINE_1, LINE_2, LINE_3, [...LINE_3, ...sprite(29, 12, ['LL'])]]),
+      TEXT,
     ],
   },
 }
 
-/** The robot at work after so many ticks: x from 2 to 39, y from 4 to 17. */
-export const robotAt = (scene: Scene, tick: number): Run[] => {
+export const TICK_MS = 200
+
+// A pixel is half a column by a quarter of a row, which comes out near square.
+export const PIXEL_COLUMNS = 0.5
+export const PIXEL_ROWS = 0.25
+export const COLUMNS = 19
+export const BODY_COLUMNS = 7
+export const ROWS = 3.5
+const WIDTH = COLUMNS / PIXEL_COLUMNS
+
+/**
+ * The robot after so many ticks, its top left corner at (0, 0). It stands at the left and works to its right,
+ * or the other way round when it faces left.
+ */
+export const robotAt = (scene: Scene, tick: number, facesLeft: boolean): Run[] => {
   const { still, moving } = SCENES[scene]
-  const now = moving.flatMap(({ seconds, pictures }) => {
-    const ticksEach = Math.round((seconds * 1000) / TICK_MS / pictures.length)
-    return pictures[Math.floor(tick / ticksEach) % pictures.length] ?? []
+  const place = (run: Run, mirror: boolean) => ({ ...run, x: mirror ? WIDTH + 2 - run.x - run.width : run.x - 2, y: run.y - 4 })
+  const now = moving.flatMap(track => {
+    const ticksEach = Math.round((track.seconds * 1000) / TICK_MS / track.pictures.length)
+    const picture = track.pictures[Math.floor(tick / ticksEach) % track.pictures.length] ?? []
+    // Text on the monitor still reads from the left: the monitor's middle moves, its lines do not turn.
+    return track === TEXT && facesLeft
+      ? picture.map(run => ({ ...place(run, false), x: run.x - 2 - 14 }))
+      : picture.map(run => place(run, facesLeft))
   })
-  return [...BODY, ...still, ...now]
+  return [...[...BODY, ...still].map(run => place(run, facesLeft)), ...now]
 }

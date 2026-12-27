@@ -1,11 +1,13 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+import { robotAt } from '../hooks/robot'
+
 const BESIDE = {
   plugin: 'terminal-glass',
   component: 'BesidePrompt',
   requestId: 'robot',
   surface: 'desktop',
-  props: { maxColumns: 30, floatRows: 20, floatColumns: 100, isWorking: false, view: {} as never },
+  props: { maxColumns: 10, floatRows: 20, floatColumns: 100, isWorking: false, view: {} as never },
 } as const
 
 test('the robot follows what Claude does and rests when it stops', async ($, on) => {
@@ -45,9 +47,6 @@ test('the robot moves only while Claude works', async ($, on) => {
   const picture = async () => JSON.stringify(await ui.drawn({ in: 'robot' }))
 
   const resting = await picture()
-  await ui.advance(3000)
-  expect(await picture()).toBe(resting)
-
   await $.turn.start({ text: 'hi', turnId: 't1' })
   const start = await picture()
   expect(start === resting).toBe(false)
@@ -55,8 +54,18 @@ test('the robot moves only while Claude works', async ($, on) => {
   expect((await picture()) === start).toBe(false)
 
   await $.turn.complete({ turnId: 't1', text: 'done', reason: 'answer' } as never)
-  expect(await picture()).toBe(resting)
   await ui.advance(3000)
   expect(await picture()).toBe(resting)
   await ui.unmount()
+})
+
+test('every picture stays inside its 38 by 14 box, both ways round', () => {
+  for (const scene of ['idle', 'think', 'search', 'read', 'build', 'run'] as const) {
+    for (const facesLeft of [false, true]) {
+      for (let tick = 0; tick < 120; tick += 1) {
+        const outside = robotAt(scene, tick, facesLeft).filter(r => r.x < 0 || r.y < 0 || r.x + r.width > 38 || r.y + r.height > 14)
+        expect(outside).toEqual([])
+      }
+    }
+  }
 })

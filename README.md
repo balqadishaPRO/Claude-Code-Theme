@@ -1,22 +1,22 @@
 # terminal-glass
 
-A mod for the Claude Code desktop app. A small pixel robot stands beside the message box and acts out what Claude is doing. Messages get orange, terminal-style looks. The app's own background stays as it is.
+A mod for the Claude Code desktop app. A pixel robot stands at the right edge of the chat, just above the message box, and acts out what Claude is doing. Messages get orange, terminal-style looks. The app's own background stays as it is.
 
-![The robot's six scenes: resting, thinking, searching, reading, editing and running a command](docs/robot.png)
+![The robot's scenes: resting, thinking, searching, reading, editing and running a command](docs/robot.png)
 
 ## What it does
 
 | Claude is | The robot |
 | --- | --- |
-| waiting for you | rests |
+| done | rests |
 | thinking | looks around, dots appear |
 | searching (`Grep`, `Glob`, `WebSearch`, `ToolSearch`) | moves a magnifier over text |
 | reading (`Read`, `WebFetch`) | turns the pages of a book |
 | editing (`Edit`, `Write`, `NotebookEdit`) | lays bricks |
 | running a command (`Bash`, `PowerShell`) | watches a monitor |
 
-- It moves only while Claude works and the window has focus, and holds still if you asked for reduced motion.
-- It stands in the free space to the right of the message box, so it covers no text. In a narrow window you see the robot without its props, or no robot at all.
+- It moves only while Claude works. It takes no space from the chat. In a narrow window, what it works on can cover the end of a line until Claude is done.
+- It holds still if you asked for reduced motion.
 - Your messages are orange cards, replies have an orange bar on the left, and message text is monospaced.
 
 The message colors are made for dark mode.

@@ -1,6 +1,6 @@
 import type { Register, ThemeSetArgs } from 'claude-code'
 
-import { FULL_COLUMNS, ROBOT_COLUMNS, ROWS } from './robot'
+import { BODY_COLUMNS, COLUMNS, ROWS } from './robot'
 import type { Scene } from './robot'
 
 const LOOK: ThemeSetArgs = {
@@ -115,14 +115,22 @@ export const register: Register = on => {
     }
   })
 
-  // In the free gutter beside the message box, so it takes no reading space.
+  // Floats just right of the chat column, above the message box and whatever is stacked on it.
   on('ui.render', { component: 'BesidePrompt' }, ($, e, next) => {
-    if (e.surface !== 'desktop' || e.props.maxColumns < ROBOT_COLUMNS) {
+    if (e.surface !== 'desktop') {
       return next(e)
     }
-    const { Client } = $.ui.resolve(e)
-    // A narrow gutter fits the robot without the things it works on.
-    const columns = e.props.maxColumns < FULL_COLUMNS ? ROBOT_COLUMNS : FULL_COLUMNS
-    return <Client key="robot" module="./mascot.tsx" props={{ scene, columns }} width={columns} height={ROWS} />
+    const { Box, Client } = $.ui.resolve(e)
+    const room = e.props.maxColumns
+    // With little room beside the chat only the robot stands there, and what it works on reaches over the chat's edge.
+    const facesLeft = room < COLUMNS + 1
+    const left = facesLeft ? Math.min(1, room - BODY_COLUMNS) - (COLUMNS - BODY_COLUMNS) : 1
+    return (
+      <Box width={0} height={1}>
+        <Box position="absolute" anchor="above" bottom={0.5} left={left}>
+          <Client key="robot" module="./mascot.tsx" props={{ scene, facesLeft }} width={COLUMNS} height={ROWS} />
+        </Box>
+      </Box>
+    )
   })
 }
