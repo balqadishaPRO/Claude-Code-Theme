@@ -26,16 +26,16 @@ The message colors are made for dark mode.
 From a shell:
 
 ```
-claude plugin install terminal-glass --marketplace balqadishaPRO/Calude-Code-Theme
+claude plugin install terminal-glass --marketplace balqadishaPRO/Claude-Code-Theme
 ```
 
 At the prompt of a terminal session:
 
 ```
-/plugin install terminal-glass --marketplace balqadishaPRO/Calude-Code-Theme
+/plugin install terminal-glass --marketplace balqadishaPRO/Claude-Code-Theme
 ```
 
-In the desktop app: click **+** next to the message box, then **Plugins**, **Add marketplace** with `balqadishaPRO/Calude-Code-Theme`, then **Add plugin**.
+In the desktop app: click **+** next to the message box, then **Plugins**, **Add marketplace** with `balqadishaPRO/Claude-Code-Theme`, then **Add plugin**.
 
 Then open a new session in the desktop app. The terminal, VS Code and mobile apps don't show the robot.
 
@@ -56,3 +56,7 @@ claude plugin test .
 ```
 
 Built and tested on Claude Code 2.1.358.
+
+## License
+
+[MIT](LICENSE)
